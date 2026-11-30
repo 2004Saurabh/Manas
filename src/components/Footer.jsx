@@ -78,7 +78,7 @@ export default function Footer({ navigate }) {
                 <span className="inline-flex items-center gap-1 rounded bg-[#108934] px-1.5 py-0.5 text-xs font-bold text-white shadow-sm">
                   4.0 ★
                 </span>
-                <span className="text-xs text-foreground/80 font-medium">3 ratings</span>
+                
                 <span className="text-muted-foreground text-xs">•</span>
                 <span className="text-[11px] text-muted-foreground font-medium">Dewas Naka, Indore</span>
               </div>
