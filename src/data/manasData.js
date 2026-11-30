@@ -1,5 +1,5 @@
 export const BRAND_ASSETS = {
-  logo: "https://manasadverstisment.netlify.app/favicon.png",
+  logo: "/logo.png",
   heroBg: "/assets/hero/hero-office-reception.jpg",
   van: "/assets/van/van-side.jpg",
   vanGallery: [

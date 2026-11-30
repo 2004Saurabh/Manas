@@ -32,7 +32,11 @@ export default function ServicesWheel() {
         <img
           src={BRAND_ASSETS.logo}
           alt="Manas Advertising logo"
-          className="h-16 w-auto drop-shadow-md"
+          className="h-16 w-auto drop-shadow-md object-contain"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = "/assets/logo.png";
+          }}
         />
         <span className="mt-1 text-[9px] uppercase tracking-widest text-muted-foreground font-semibold">
           Est. 2010

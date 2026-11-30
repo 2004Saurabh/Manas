@@ -31,6 +31,10 @@ export default function Navbar({ currentPath, navigate }) {
             src={BRAND_ASSETS.logo}
             alt="Manas Advertising logo"
             className="h-9 w-auto object-contain"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/assets/logo.png";
+            }}
           />
           <span className="font-display text-sm font-bold tracking-widest text-foreground">
             MANAS

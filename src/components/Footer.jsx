@@ -28,7 +28,11 @@ export default function Footer({ navigate }) {
             <img
               src={BRAND_ASSETS.logo}
               alt="Manas Advertising logo"
-              className="h-12 w-auto"
+              className="h-12 w-auto object-contain"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = "/assets/logo.png";
+              }}
             />
             <span className="font-display text-lg font-bold tracking-widest text-foreground">
               MANAS
