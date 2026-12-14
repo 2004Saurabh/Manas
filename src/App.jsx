@@ -6,7 +6,7 @@ import ServicesPage from "./pages/ServicesPage";
 import PortfolioPage from "./pages/PortfolioPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
-import PortalPage from "./pages/PortalPage";
+import QuoteModal from "./components/QuoteModal";
 import WhatsAppIcon from "./components/WhatsAppIcon";
 import { CONTACT_INFO } from "./data/manasData";
 
@@ -16,6 +16,15 @@ export default function App() {
   );
   const [currentHash, setCurrentHash] = useState(window.location.hash || "");
   const [selectedService, setSelectedService] = useState("");
+  const [quoteModal, setQuoteModal] = useState({ isOpen: false, service: "" });
+
+  const openQuoteModal = (service = "") => {
+    setQuoteModal({ isOpen: true, service });
+  };
+
+  const closeQuoteModal = () => {
+    setQuoteModal((prev) => ({ ...prev, isOpen: false }));
+  };
 
   // Sync state with browser location
   useEffect(() => {
@@ -60,35 +69,46 @@ export default function App() {
   const renderPage = () => {
     switch (currentPath) {
       case "/services":
-        return <ServicesPage navigate={navigate} hash={currentHash} />;
+        return (
+          <ServicesPage
+            navigate={navigate}
+            hash={currentHash}
+            onOpenQuote={openQuoteModal}
+          />
+        );
       case "/portfolio":
         return <PortfolioPage navigate={navigate} />;
       case "/about":
         return <AboutPage navigate={navigate} />;
       case "/contact":
         return <ContactPage preselectedService={selectedService} />;
-      case "/portal":
-        return <PortalPage navigate={navigate} />;
       case "/":
       default:
-        return <HomePage navigate={navigate} />;
+        return <HomePage navigate={navigate} onOpenQuote={openQuoteModal} />;
     }
   };
-
-  if (currentPath === "/portal") {
-    return <PortalPage navigate={navigate} />;
-  }
 
   return (
     <div className="relative min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-primary/40 selection:text-white">
       {/* Top Floating Glass Header */}
-      <Navbar currentPath={currentPath} navigate={navigate} />
+      <Navbar
+        currentPath={currentPath}
+        navigate={navigate}
+        onOpenQuote={() => openQuoteModal()}
+      />
 
       {/* Main Page Body */}
       <main className="flex-1">{renderPage()}</main>
 
       {/* Footer */}
       <Footer navigate={navigate} />
+
+      {/* Get Quote Enquiry Modal */}
+      <QuoteModal
+        isOpen={quoteModal.isOpen}
+        preselectedService={quoteModal.service}
+        onClose={closeQuoteModal}
+      />
 
       {/* Floating WhatsApp Quick Action Button */}
       <a

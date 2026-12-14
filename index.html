@@ -14,6 +14,24 @@
   </head>
   <body class="bg-background text-foreground font-sans antialiased selection:bg-primary/40 selection:text-white">
     <div id="root"></div>
+
+    <!-- Hidden static form for Netlify Forms detection -->
+    <form name="quote-enquiry" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="form-name" value="quote-enquiry" />
+      <input type="text" name="bot-field" />
+      <input type="text" name="enquiryId" />
+      <input type="text" name="name" />
+      <input type="text" name="company" />
+      <input type="email" name="email" />
+      <input type="tel" name="phone" />
+      <input type="text" name="city" />
+      <input type="text" name="service" />
+      <input type="text" name="budget" />
+      <textarea name="message"></textarea>
+      <input type="text" name="source" />
+      <input type="text" name="submittedAt" />
+    </form>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

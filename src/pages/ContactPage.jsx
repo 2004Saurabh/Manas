@@ -1,45 +1,19 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import {
   Sparkles,
   Phone,
-  MessageCircle,
   Mail,
   MapPin,
   Clock,
-  ArrowRight,
-  CheckCircle2,
   Navigation,
   ExternalLink,
 } from "lucide-react";
 import BackgroundBlobs from "../components/BackgroundBlobs";
 import WhatsAppIcon from "../components/WhatsAppIcon";
-import { SERVICES, FAQS, CONTACT_INFO } from "../data/manasData";
+import QuoteEnquiryForm from "../components/QuoteEnquiryForm";
+import { FAQS, CONTACT_INFO } from "../data/manasData";
 
 export default function ContactPage({ preselectedService }) {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    company: "",
-    email: "",
-    phone: "",
-    service: "",
-    budget: "",
-    message: "",
-  });
-
-  useEffect(() => {
-    if (preselectedService) {
-      const matched = SERVICES.find((s) => s.slug === preselectedService);
-      if (matched) {
-        setFormData((prev) => ({ ...prev, service: matched.title }));
-      }
-    }
-  }, [preselectedService]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
 
   const contactCards = [
     {
@@ -203,182 +177,22 @@ export default function ContactPage({ preselectedService }) {
           </div>
 
           {/* Interactive Quote Request Form */}
-          <div className="lg:col-span-3 rounded-3xl glass-strong p-8 sm:p-10 border border-white/10 shadow-2xl">
+          <div
+            id="quote-form"
+            className="lg:col-span-3 rounded-3xl glass-strong p-8 sm:p-10 border border-white/10 shadow-2xl"
+          >
             <h3 className="font-display text-2xl sm:text-3xl font-semibold text-foreground">
               Request a quote
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Tell us what you need. We'll take it from there.
+              Tell us what you need — our manager receives your enquiry directly.
             </p>
 
-            {submitted ? (
-              <div className="mt-8 rounded-2xl border border-accent/30 bg-accent/10 p-8 text-center">
-                <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-accent/20 text-accent">
-                  <CheckCircle2 className="h-7 w-7" />
-                </div>
-                <div className="font-display text-2xl font-bold text-accent">
-                  Message received.
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground max-w-sm mx-auto">
-                  A brand manager will reach out within 24 hours. Thank you for
-                  choosing Manas Advertising.
-                </p>
-
-                {/* Instant Location Delivery Card */}
-                <div className="mt-6 rounded-2xl border border-white/10 bg-black/40 p-5 text-left">
-                  <div className="flex items-start gap-3.5">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-md">
-                      <MapPin className="h-5 w-5" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="text-xs uppercase tracking-widest text-accent font-semibold">
-                        Our Studio Location
-                      </div>
-                      <div className="text-sm font-semibold text-foreground mt-0.5">
-                        Manas Advertising — {CONTACT_INFO.shortAddress}
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {CONTACT_INFO.address}
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <a
-                          href={CONTACT_INFO.mapUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90 shadow-md"
-                        >
-                          <Navigation className="h-3.5 w-3.5" />
-                          <span>Open in Google Maps / Directions</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="mt-6 inline-flex rounded-full bg-primary/20 px-5 py-2 text-xs font-semibold text-foreground hover:bg-primary/40 transition"
-                >
-                  Send another inquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="mt-6 grid gap-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <input
-                    required
-                    type="text"
-                    placeholder="Full name"
-                    value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
-                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:bg-white/10 placeholder:text-muted-foreground"
-                  />
-                  <input
-                    required
-                    type="text"
-                    placeholder="Company"
-                    value={formData.company}
-                    onChange={(e) =>
-                      setFormData({ ...formData, company: e.target.value })
-                    }
-                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:bg-white/10 placeholder:text-muted-foreground"
-                  />
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <input
-                    required
-                    type="email"
-                    placeholder="Email"
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:bg-white/10 placeholder:text-muted-foreground"
-                  />
-                  <input
-                    required
-                    type="tel"
-                    placeholder="Phone / WhatsApp"
-                    value={formData.phone}
-                    onChange={(e) =>
-                      setFormData({ ...formData, phone: e.target.value })
-                    }
-                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:bg-white/10 placeholder:text-muted-foreground"
-                  />
-                </div>
-
-                <select
-                  value={formData.service}
-                  onChange={(e) =>
-                    setFormData({ ...formData, service: e.target.value })
-                  }
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:bg-white/10 cursor-pointer"
-                >
-                  <option value="" className="bg-[#121424] text-gray-300">
-                    Service — Select one
-                  </option>
-                  {SERVICES.map((service) => (
-                    <option
-                      key={service.slug}
-                      value={service.title}
-                      className="bg-[#121424] text-white"
-                    >
-                      {service.title}
-                    </option>
-                  ))}
-                  <option value="Multiple / Not sure" className="bg-[#121424] text-white">
-                    Multiple / Not sure
-                  </option>
-                </select>
-
-                <select
-                  value={formData.budget}
-                  onChange={(e) =>
-                    setFormData({ ...formData, budget: e.target.value })
-                  }
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:bg-white/10 cursor-pointer"
-                >
-                  <option value="" className="bg-[#121424] text-gray-300">
-                    Budget range
-                  </option>
-                  <option value="Under ₹50,000" className="bg-[#121424] text-white">
-                    Under ₹50,000
-                  </option>
-                  <option value="₹50,000 – ₹2,00,000" className="bg-[#121424] text-white">
-                    ₹50,000 – ₹2,00,000
-                  </option>
-                  <option value="₹2,00,000 – ₹10,00,000" className="bg-[#121424] text-white">
-                    ₹2,00,000 – ₹10,00,000
-                  </option>
-                  <option value="₹10,00,000+" className="bg-[#121424] text-white">
-                    ₹10,00,000+
-                  </option>
-                </select>
-
-                <textarea
-                  rows={4}
-                  placeholder="Tell us about your project…"
-                  value={formData.message}
-                  onChange={(e) =>
-                    setFormData({ ...formData, message: e.target.value })
-                  }
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:bg-white/10 placeholder:text-muted-foreground resize-none"
-                />
-
-                <button
-                  type="submit"
-                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-all duration-300 hover:scale-[1.01] hover:bg-primary/90 shadow-lg shadow-blue-500/25 cursor-pointer"
-                >
-                  <span>Send request</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </form>
-            )}
+            <QuoteEnquiryForm
+              preselectedService={preselectedService}
+              source="Contact Page Form"
+              showLocationCard
+            />
           </div>
         </div>
       </section>

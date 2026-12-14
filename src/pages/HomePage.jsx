@@ -37,7 +37,7 @@ const ICON_MAP = {
   Package,
 };
 
-export default function HomePage({ navigate }) {
+export default function HomePage({ navigate, onOpenQuote }) {
   return (
     <>
       {/* 1. HERO SECTION */}
@@ -344,7 +344,9 @@ export default function HomePage({ navigate }) {
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <button
                   type="button"
-                  onClick={() => navigate("/contact")}
+                  onClick={() =>
+                    onOpenQuote ? onOpenQuote() : navigate("/contact")
+                  }
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-blue-500/30 transition hover:scale-[1.03] hover:bg-primary/90"
                 >
                   <span>Request a Free Quote</span>

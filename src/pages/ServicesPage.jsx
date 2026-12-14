@@ -25,7 +25,7 @@ const ICON_MAP = {
   Package,
 };
 
-function ServiceArticle({ service, index, navigate }) {
+function ServiceArticle({ service, index, navigate, onOpenQuote }) {
   const [activeImg, setActiveImg] = useState(service.img);
   const IconComp = ICON_MAP[service.iconName] || Truck;
   const isReversed = index % 2 === 1;
@@ -154,7 +154,11 @@ function ServiceArticle({ service, index, navigate }) {
         {/* Request Quote Button */}
         <button
           type="button"
-          onClick={() => navigate(`/contact?service=${service.slug}`)}
+          onClick={() =>
+            onOpenQuote
+              ? onOpenQuote(service.title)
+              : navigate(`/contact?service=${service.slug}`)
+          }
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all duration-300 hover:scale-[1.03] hover:bg-primary/90 shadow-md shadow-blue-500/20 cursor-pointer"
         >
           <span>Request a quote for {service.title}</span>
@@ -165,7 +169,7 @@ function ServiceArticle({ service, index, navigate }) {
   );
 }
 
-export default function ServicesPage({ navigate, hash }) {
+export default function ServicesPage({ navigate, hash, onOpenQuote }) {
   useEffect(() => {
     if (hash) {
       const element = document.getElementById(hash.replace("#", ""));
@@ -210,6 +214,7 @@ export default function ServicesPage({ navigate, hash }) {
               service={service}
               index={index}
               navigate={navigate}
+              onOpenQuote={onOpenQuote}
             />
           ))}
         </div>
