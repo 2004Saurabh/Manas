@@ -66,7 +66,21 @@ export default function QuoteEnquiryForm({
 
     setSubmitting(true);
     try {
-      const result = await submitEnquiryToManager(formData, source);
+      const result = await submitEnquiryToManager(
+        formData,
+        source,
+        (finalDelivery) => {
+          setSubmission((prev) =>
+            prev && prev.enquiry.enquiryId === finalDelivery.enquiryId
+              ? {
+                  ...prev,
+                  emailDelivered: finalDelivery.emailDelivered,
+                  netlifyDelivered: finalDelivery.netlifyDelivered,
+                }
+              : prev
+          );
+        }
+      );
       setSubmission(result);
     } finally {
       setSubmitting(false);

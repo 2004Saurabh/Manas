@@ -55,9 +55,14 @@ export function buildManagerMailtoUrl(enquiry) {
 
 /**
  * Submit an enquiry through FormSubmit (email to manager) and Netlify Forms.
- * Uses Promise.allSettled so one unavailable channel never blocks confirmation.
+ * Uses a CORS-simple request + keepalive and caps the UI wait at 800ms so
+ * slow external servers never freeze the button in a "Sending..." state.
  */
-export async function submitEnquiryToManager(formData, source = "Website") {
+export async function submitEnquiryToManager(
+  formData,
+  source = "Website",
+  onDeliveryUpdate
+) {
   const enquiryId = generateEnquiryId();
   const submittedAt = new Date().toLocaleString("en-IN", {
     dateStyle: "medium",
@@ -81,40 +86,54 @@ export async function submitEnquiryToManager(formData, source = "Website") {
   const whatsappUrl = buildManagerWhatsAppUrl(enquiry);
   const mailtoUrl = buildManagerMailtoUrl(enquiry);
 
-  // 1. FormSubmit.co -> sends structured email directly to enquiry@manasadvertising.in
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return {
+      enquiry,
+      emailDelivered: false,
+      netlifyDelivered: false,
+      whatsappUrl,
+      mailtoUrl,
+    };
+  }
+
+  // 1. FormSubmit.co (URLSearchParams avoids CORS OPTIONS preflight; keepalive finishes in background)
+  const formSubmitBody = new URLSearchParams({
+    _subject: `New Quote Enquiry (${enquiry.enquiryId}): ${enquiry.name} - ${enquiry.company}`,
+    _template: "table",
+    _replyto: enquiry.email,
+    _captcha: "false",
+    "Enquiry ID": enquiry.enquiryId,
+    "Client Name": enquiry.name,
+    Company: enquiry.company,
+    "Phone / WhatsApp": enquiry.phone,
+    Email: enquiry.email,
+    City: enquiry.city || "Not specified",
+    "Service Needed": enquiry.service,
+    "Budget Range": enquiry.budget,
+    "Project Brief": enquiry.message || "No additional notes",
+    "Submitted From": enquiry.source,
+    "Submitted At": enquiry.submittedAt,
+  });
+
   const formSubmitPromise = fetch(
     `https://formsubmit.co/ajax/${encodeURIComponent(CONTACT_INFO.email)}`,
     {
       method: "POST",
+      keepalive: true,
       headers: {
-        "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({
-        _subject: `New Quote Enquiry (${enquiry.enquiryId}): ${enquiry.name} - ${enquiry.company}`,
-        _template: "table",
-        _replyto: enquiry.email,
-        _captcha: "false",
-        "Enquiry ID": enquiry.enquiryId,
-        "Client Name": enquiry.name,
-        "Company": enquiry.company,
-        "Phone / WhatsApp": enquiry.phone,
-        "Email": enquiry.email,
-        "City": enquiry.city || "Not specified",
-        "Service Needed": enquiry.service,
-        "Budget Range": enquiry.budget,
-        "Project Brief": enquiry.message || "No additional notes",
-        "Submitted From": enquiry.source,
-        "Submitted At": enquiry.submittedAt,
-      }),
+      body: formSubmitBody,
     }
-  ).then(async (res) => {
-    const json = await res.json().catch(() => ({}));
-    return {
-      ok: res.ok && (json.success === true || json.success === "true"),
-      message: json.message || "",
-    };
-  });
+  )
+    .then(async (res) => {
+      const json = await res.json().catch(() => ({}));
+      return {
+        ok: res.ok && (json.success === true || json.success === "true"),
+        message: json.message || "",
+      };
+    })
+    .catch(() => ({ ok: false }));
 
   // 2. Netlify Forms -> stores lead in Netlify dashboard when hosted on Netlify
   const netlifyBody = new URLSearchParams({
@@ -141,24 +160,46 @@ export async function submitEnquiryToManager(formData, source = "Website") {
     ? Promise.resolve({ ok: false, skippedLocal: true })
     : fetch("/", {
         method: "POST",
+        keepalive: true,
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: netlifyBody,
-      }).then((res) => ({ ok: res.ok }));
+      })
+        .then((res) => ({ ok: res.ok }))
+        .catch(() => ({ ok: false }));
 
-  const [emailResult, netlifyResult] = await Promise.allSettled([
+  const deliveryAllPromise = Promise.allSettled([
     formSubmitPromise,
     netlifyPromise,
+  ]).then(([emailResult, netlifyResult]) => ({
+    emailDelivered:
+      emailResult.status === "fulfilled" && Boolean(emailResult.value?.ok),
+    netlifyDelivered:
+      netlifyResult.status === "fulfilled" && Boolean(netlifyResult.value?.ok),
+  }));
+
+  let timedOut = false;
+  const maxUiWaitMs = 800;
+
+  const uiResult = await Promise.race([
+    deliveryAllPromise,
+    new Promise((resolve) =>
+      setTimeout(() => {
+        timedOut = true;
+        resolve({ emailDelivered: false, netlifyDelivered: false });
+      }, maxUiWaitMs)
+    ),
   ]);
 
-  const emailDelivered =
-    emailResult.status === "fulfilled" && Boolean(emailResult.value?.ok);
-  const netlifyDelivered =
-    netlifyResult.status === "fulfilled" && Boolean(netlifyResult.value?.ok);
+  if (timedOut && typeof onDeliveryUpdate === "function") {
+    deliveryAllPromise.then((finalDelivery) => {
+      onDeliveryUpdate({ ...finalDelivery, enquiryId });
+    });
+  }
 
   return {
     enquiry,
-    emailDelivered,
-    netlifyDelivered,
+    emailDelivered: uiResult.emailDelivered,
+    netlifyDelivered: uiResult.netlifyDelivered,
     whatsappUrl,
     mailtoUrl,
   };
